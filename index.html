@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -285,7 +285,7 @@ newo:["New Order — MONE Restaurant","طلب جديد — مطعم موني"],d
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let lang=load("mone-lang","en"),cart=load("mone-cart",{});
+let lang=load("mone-lang2","ar"),cart=load("mone-cart",{});
 const i=()=>lang==="ar"?1:0,t=k=>T[k][i()],money=n=>lang==="ar"?`${n} ر.س`:`${n} SAR`;
 /* Category icons: Uicons by Flaticon */
 const icon=d=>`<svg class="cicon" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -390,7 +390,7 @@ function renderLinks(){
 }
 
 /* ===== LANGUAGE & THEME ===== */
-function setLang(l){lang=l==="ar"?"ar":"en";save("mone-lang",lang);
+function setLang(l){lang=l==="ar"?"ar":"en";save("mone-lang2",lang);
   document.documentElement.lang=lang;document.documentElement.dir=i()?"rtl":"ltr";
   $$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("#notes").placeholder=t("hint");
   renderMenu();renderCart();renderLinks()}
