@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONE | موني</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+:root{--bg:#fdf9f1;--alt:#e3f2fa;--card:#fff;--sky:#8fcbe8;--beige:#ead8bc;--ink:#24333f;--mut:#5d6b76;--shadow:0 8px 24px #3a667f22}
+[data-theme=dark]{--bg:#0e1b2e;--alt:#132440;--card:#1a2d4c;--sky:#6fa9c9;--beige:#d9c5a3;--ink:#f3ecdf;--mut:#b9c3cf;--shadow:0 8px 24px #0006}
+/* ===== BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 Tajawal,sans-serif;overflow-x:hidden;transition:background .3s,color .3s}
+h1,h2,h3,.logo{font-family:Fraunces,Tajawal,serif;line-height:1.2}
+[dir=rtl] :is(h1,h2,h3){font-family:Tajawal,sans-serif}
+h2{font-size:clamp(1.8rem,4vw,2.7rem);text-align:center;margin-bottom:18px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+section{padding:64px max(16px,calc((100% - 1200px)/2))}
+.btn{display:inline-block;background:var(--sky);color:#102532;font-weight:800;padding:11px 24px;border-radius:30px;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.logo{display:inline-block;direction:ltr;font-weight:800;font-size:1.55rem;line-height:.85;letter-spacing:2px;text-align:center;border:2px solid var(--beige);border-radius:12px;padding:8px 9px}
+/* ===== NAVBAR & SETTINGS (buttons keep the same sides in both languages) ===== */
+header{position:sticky;top:0;z-index:20;display:flex;direction:ltr;justify-content:space-between;align-items:center;padding:9px 16px;background:var(--bg);box-shadow:var(--shadow)}
+.icon{font-size:1.5rem;width:46px;height:46px;border-radius:50%;background:var(--alt);position:relative}
+#badge{position:absolute;top:-4px;right:-4px;background:var(--beige);color:#24333f;border-radius:20px;font-size:.75rem;min-width:21px;font-weight:800}
+#panel{position:absolute;top:70px;left:12px;width:240px;max-height:75vh;overflow:auto;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:.25s}
+#panel.open{opacity:1;visibility:visible;transform:none}
+#panel :is(button,a){display:block;width:100%;text-align:start;padding:8px 12px;border-radius:10px}
+#panel :is(button,a):hover{background:var(--alt)}
+#panel hr{border:0;border-top:1px solid var(--beige);margin:6px 0}
+/* ===== HERO & ABOUT ===== */
+#home{padding-top:20px;padding-bottom:0}
+.hero{min-height:min(70vh,560px);border-radius:28px;background:linear-gradient(#0b162688,#0b1626aa),url(https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=75) center/cover,#35586b;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(22px,5vw,60px);gap:16px}
+.hero h1{font-size:clamp(2.2rem,6vw,4.4rem);max-width:12em}
+.hero p{max-width:36em;font-size:1.15rem}
+.about-card{max-width:620px;margin:auto;padding:32px clamp(20px,5vw,44px);text-align:center;border-radius:28px;background:linear-gradient(135deg,#d9eefa,#f1e2c8);box-shadow:var(--shadow)}
+.about-card h2{font-size:clamp(1.6rem,3vw,2rem);margin-bottom:12px}
+.about-card p{color:var(--mut);margin-top:8px}
+[data-theme=dark] .about-card{background:linear-gradient(135deg,#1d3a5c,#3b3a3c)}
+/* ===== MENU CAROUSELS ===== */
+#menu{background:var(--alt)}
+.cat{margin-top:34px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.arrows{display:flex;gap:8px;direction:ltr}
+.arrows button{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:1.3rem}
+.track{display:flex;gap:18px;overflow-x:auto;padding:6px 2px 22px;scrollbar-width:none}
+.card{flex:0 0 calc((100% - 54px)/4);background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .3s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--beige)}
+.card div{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card p{color:var(--mut);font-size:.95rem;flex:1}
+.price{font-weight:800;font-size:1.15rem}
+@media(max-width:1000px){.card{flex-basis:calc((100% - 36px)/3)}}
+@media(max-width:750px){.card{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:500px){.card{flex-basis:calc((100% - 18px)/2);min-width:0}.card div{padding:10px}.card h3{font-size:1rem}.card p{font-size:.85rem}.card .btn{padding:8px 6px;font-size:.85rem}}
+/* ===== WHY US ===== */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat{background:var(--alt);border-radius:22px;box-shadow:var(--shadow);text-align:center;padding:30px 14px;overflow:hidden}
+.feat span{display:block;font-size:3rem}
+
+@media(max-width:650px){.features{grid-template-columns:1fr 1fr;gap:12px}.feat:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}}
+/* ===== FOOTER ===== */
+footer{background:var(--alt);text-align:center;padding:44px 16px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0}
+.links :is(a,button){background:var(--card);padding:10px 16px;border-radius:30px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.links svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+/* ===== CART ===== */
+#shade{position:fixed;inset:0;background:#0007;z-index:30;opacity:0;visibility:hidden;transition:.3s}
+#cart{position:fixed;top:0;right:0;width:min(420px,100%);height:100%;height:100dvh;background:var(--bg);z-index:31;padding:18px;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:.35s}
+body.cartopen #shade{opacity:1;visibility:visible}
+body.cartopen #cart{transform:none;visibility:visible}
+.item{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:10px;margin:10px 0}
+.item img{width:70px;height:70px;border-radius:10px;object-fit:cover}
+.item>div{flex:1}
+.qty button{width:28px;height:28px;border-radius:50%;background:var(--alt)}
+.qty b{display:inline-block;min-width:30px;text-align:center}
+textarea,input:not([type=checkbox]){width:100%;background:var(--card);border:1px solid var(--beige);border-radius:12px;padding:10px;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;gap:10px}
+#err{color:#d33;font-weight:800}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:30px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1}
+/* ===== SCROLL ANIMATIONS ===== */
+.pre{opacity:0}
+.ferr{display:block;color:#c62828;font-weight:800;margin:-6px 0 8px}
+[data-theme=dark] .ferr{color:#ff9a9a}
+[aria-invalid=true]{border-color:#d33!important}
+#cart label{display:block;margin-bottom:6px}
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);animation:bye 2s ease 1s forwards}
+#splash .logo{font-size:4.5rem;padding:24px 28px;border-radius:28px;border-width:3px}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@keyframes fromback{from{opacity:0;transform:perspective(900px) translateZ(-600px)}to{opacity:1;transform:none}}
+html:not(.still) :is(header>.icon,header>.logo,.hero,.hero>*){animation:fromback 1.1s cubic-bezier(.2,.8,.2,1) 1.8s backwards}
+html:not(.still) .hero>h1{animation-delay:2.1s}
+html:not(.still) .hero>p{animation-delay:2.35s}
+html:not(.still) .hero>.btn{animation-delay:2.6s}
+.map-card{max-width:900px;margin:auto;background:var(--alt);padding:14px;border-radius:24px;box-shadow:var(--shadow);text-align:center}
+.map-card iframe{display:block;width:100%;height:380px;border:0;border-radius:16px;margin-bottom:14px}
+@media(max-width:650px){.map-card iframe{height:280px}}
+#pickup{background:var(--alt);border-radius:16px;padding:12px;margin:12px 0;text-align:center}
+#pickup a{display:block;margin-top:6px;text-decoration:underline;font-weight:800}
+#pickup[hidden]{display:none}
+.card{cursor:pointer}
+#dish{margin:auto;width:min(780px,96vw);max-height:88vh;border:0;border-radius:24px;padding:46px 10px 16px;min-height:min(380px,88vh);background:var(--card);color:var(--ink);box-shadow:var(--shadow);text-align:center}
+#dish[open]{display:flex;flex-direction:column}
+#dish .dgrid{flex:1 0 auto}
+#dish>.btn{align-self:center;flex:none}
+#dish::backdrop{background:#0008}
+#dish .x{position:absolute;left:10px;width:32px;height:32px;border-radius:50%;background:var(--alt)}
+.dgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;direction:ltr;margin-bottom:14px}
+.dinfo{text-align:start;background:var(--alt);border-radius:18px;padding:12px;font-size:.88rem;line-height:1.6}
+.dinfo h4{margin-top:10px}
+#dish>.btn{padding:6px 22px}
+#dish .x{top:5px}
+.dmain h3{font-size:1rem}
+.dmain img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:var(--beige);margin-bottom:8px}
+.dmain .price{display:block}
+.cicon{width:1.25em;height:1.25em;fill:currentColor;vertical-align:-.25em;margin-inline-end:4px}
+.icon .cicon,.links svg.cicon{margin:0;vertical-align:middle}
+.links svg.cicon{fill:currentColor;stroke:none}
+.feat .cicon{width:3rem;height:3rem;margin:0}
+.moto b{font-weight:400}
+#panel button.sw{display:flex;direction:ltr;align-items:center;justify-content:center;gap:12px}
+.sw .cicon{margin:0}
+.sw b{width:40px;font-size:.95rem}
+.rail{position:relative;width:54px;height:28px;border-radius:30px;background:var(--beige)}
+.rail i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:left .3s}
+[data-theme=dark] #themeSw .rail,[lang=ar] #langSw .rail{background:var(--sky)}
+[data-theme=dark] #themeSw i,[lang=ar] #langSw i{left:29px}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="logo">MO<br>NE</div></div>
+<!-- ===== NAVBAR ===== -->
+<header>
+  <button class="icon" id="gear" aria-label="Settings" aria-expanded="false"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M6.7 75Q9.3 79.3 14.3 80.8Q19.3 82.3 23.7 79.7L25.7 78.7Q31 83 37.7 85.3V87.3Q37.3 92.7 41 96.3Q44.7 100 50 100Q55.3 100 59 96.3Q62.7 92.7 62.3 87.3V85.3Q69 83 74.3 78.7L76.3 79.7Q80.7 82.3 85.7 80.8Q90.7 79.3 93.3 75Q96 70.7 94.7 65.7Q93.3 60.7 88.7 58L87 57Q88 50 87 43L88.7 42Q93.3 39.3 94.7 34.3Q96 29.3 93.3 25Q90.7 20.7 85.7 19.2Q80.7 17.7 76.3 20.3L74.3 21.3Q69 17 62.3 14.7V12.3Q62.3 7.3 58.8 3.7Q55.3 0 50 0Q44.7 0 41.2 3.7Q37.7 7.3 37.7 12.7V14.7Q31 17 25.7 21.3L23.7 20.3Q19.3 17.7 14.3 19.2Q9.3 20.7 6.7 25Q4 29.3 5.3 34.3Q6.7 39.3 11.3 42L13 43Q12 50 13 57L11.3 58Q6.7 60.7 5.3 65.7Q4 70.7 6.7 75ZM50 33.3Q57 33.3 61.8 38.2Q66.7 43 66.7 50Q66.7 57 61.8 61.8Q57 66.7 50 66.7Q43 66.7 38.2 61.8Q33.3 57 33.3 50Q33.3 43 38.2 38.2Q43 33.3 50 33.3Z'/></svg></button>
+  <a href="#home" class="logo" aria-label="MONE">MO<br>NE</a>
+  <button class="icon" id="cartBtn" aria-label="Cart"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M95.9 17Q94.2 15 91.5 13.7Q88.9 12.3 86.2 12.3H18.9V11Q18.2 6.3 14.7 3.2Q11.2 0 6.2 0H5.5Q3.5 0 2.4 1.2Q1.2 2.3 1.2 4.2Q1.2 6 2.4 7.2Q3.5 8.3 5.2 8.3H6.2Q7.9 8.3 9 9.3Q10.2 10.3 10.5 12L16.2 60.7Q17.2 68.7 23 74Q28.9 79.3 36.9 79.3H80.5Q82.2 79 83.4 77.8Q84.5 76.7 84.5 75Q84.5 73.3 83.4 72.2Q82.2 71 80.5 71H36.9Q32.9 70.7 29.7 68.5Q26.5 66.3 25.2 62.7H74.9Q82.2 62.7 88 57.7Q93.9 52.7 95.2 45.3L98.5 27.3Q99.2 24.3 98.4 21.7Q97.5 19 95.9 17ZM22.2 91.7Q21.9 95 24.4 97.5Q26.9 100 30.4 100Q33.9 100 36.2 97.5Q38.5 95 38.7 91.7Q38.9 88.3 36.4 85.8Q33.9 83.3 30.4 83.3Q26.9 83.3 24.5 85.8Q22.2 88.3 22.2 91.7ZM63.9 91.7Q63.5 95 66 97.5Q68.5 100 72 100Q75.5 100 77.9 97.5Q80.2 95 80.4 91.7Q80.5 88.3 78 85.8Q75.5 83.3 72 83.3Q68.5 83.3 66.2 85.8Q63.9 88.3 63.9 91.7Z'/></svg><span id="badge">0</span></button>
+  <nav id="panel">
+    <button class="sw" id="themeSw" role="switch" aria-label="Dark mode"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M96 45.7H79Q78.3 42.3 77 39L91.7 30.7Q94 29.3 94 27Q94 24.7 91.8 23.3Q89.7 22 87.7 23.3L73 32Q70.7 29.3 68 27L76.7 12.3Q77.3 11 76.8 9.3Q76.3 7.7 75 6.8Q73.7 6 72 6.3Q70.3 6.7 69.3 8.3L61 23Q57.7 21.7 54 21V4Q54 2.3 52.8 1.2Q51.7 0 50 0Q48.3 0 47 1.2Q45.7 2.3 45.7 4V21Q42.3 21.7 39 23L30.7 8.3Q29.7 6.7 28 6.3Q26.3 6 25 6.8Q23.7 7.7 23.2 9.3Q22.7 11 23.3 12.3L32 27Q29.3 29.3 27 32L12.3 23.3Q10.3 22 8.2 23.3Q6 24.7 6 27Q6 29.3 8.3 30.7L23 39Q21.7 42.3 21 45.7H4.3Q2.3 45.7 1.2 47Q0 48.3 0 50Q0 51.7 1.2 53Q2.3 54.3 4 54.3H21.3Q21.7 57.7 23 61L8.3 69.3Q6 70.7 6 73Q6 75.3 8.2 76.7Q10.3 78 12.3 76.7L27 68Q29.3 70.7 32 73L23.3 87.7Q22.7 89 23.2 90.7Q23.7 92.3 25 93.2Q26.3 94 28 93.7Q29.7 93.3 30.7 91.7L39 77Q42.3 78.3 46 79V95.7Q46 97.7 47.2 98.8Q48.3 100 50 100Q51.7 100 53 98.8Q54.3 97.7 54.3 96V78.7Q57.7 78.3 61 77L69.3 91.7Q70.3 93.3 72 93.7Q73.7 94 75 93.2Q76.3 92.3 76.8 90.7Q77.3 89 76.7 87.7L68 73Q70.7 70.7 73 68L87.7 76.7Q89.7 78 91.8 76.7Q94 75.3 94 73Q94 70.7 91.7 69.3L77 61Q78.3 57.7 79 54H96Q97.7 54 98.8 52.8Q100 51.7 100 50Q100 48.3 98.8 47Q97.7 45.7 96 45.7Z'/></svg><span class="rail"><i></i></span><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M62.7 100Q52 100 42.2 95.7Q32.4 91.3 25.4 83.5Q18.4 75.7 15 65.5Q11.7 55.3 12.9 44.5Q14 33.7 19.7 24.4Q25.4 15 34.5 8.7Q43.7 2.4 54.4 0.7Q65 -1 75.4 1.4Q78.4 2.4 80.4 4.4Q82.4 6.4 83 9Q83.7 11.7 82.9 14.4Q82 17 80 19Q70.7 27.7 68 38.7Q65.4 49.7 69.4 60.5Q73.4 71.3 83.4 79Q85.7 81 86.7 83.7Q87.7 86.3 87.3 89Q87 91.7 85.2 94Q83.4 96.3 80.7 97Q71.7 100 62.4 100Z'/></svg></button>
+    <button class="sw" id="langSw" role="switch" aria-label="العربية / English"><b>EN</b><span class="rail"><i></i></span><b>عربي</b></button>
+    <hr>
+    <a href="#home" data-t="home"></a><a href="#about" data-t="about"></a><a href="#menu" data-t="menu"></a><a href="#why" data-t="why"></a><a href="#contact" data-t="contact"></a>
+  </nav>
+</header>
+<main>
+<!-- ===== HERO ===== -->
+<section id="home"><div class="hero"><h1 data-t="h1"></h1><p data-t="sub"></p><a class="btn" href="#menu" data-t="order"></a></div></section>
+<!-- ===== ABOUT ===== -->
+<section id="about"><div class="about-card"><h2 data-t="about"></h2><p data-t="a1"></p><p data-t="a2"></p></div></section>
+<!-- ===== MENU ===== -->
+<section id="menu"><h2 data-t="menu"></h2><div id="cats"></div></section>
+<!-- ===== WHY CHOOSE US ===== -->
+<section id="why"><h2 data-t="why"></h2>
+  <div class="features">
+    <div class="feat"><span><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M50 0Q36.3 0 24.8 6.7Q13.3 13.3 6.7 24.8Q0 36.3 0 50Q0 63.7 6.7 75.2Q13.3 86.7 24.8 93.3Q36.3 100 50 100Q63.7 100 75.2 93.3Q86.7 86.7 93.3 75.2Q100 63.7 100 50Q100 36.3 93.3 24.8Q86.7 13.3 75.2 6.7Q63.7 0 50 0ZM66.7 54H50Q48.3 54 47.2 52.8Q46 51.7 46 50V25Q46 23.3 47.2 22.2Q48.3 21 50 20.8Q51.7 20.7 52.8 22Q54 23.3 54 25V45.7H66.7Q68.3 45.7 69.7 47Q71 48.3 70.8 50Q70.7 51.7 69.5 53Q68.3 54.3 66.7 54.3Z'/></svg></span><h3 data-t="f1"></h3></div>
+    <div class="feat"><span><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M92.9 12 83.2 31.3Q78.2 25.7 71.4 22Q64.6 18.3 56.9 17.3L60.9 9.3Q62.9 5 67.1 2.5Q71.2 0 75.9 0H85.6Q87.6 0 89.4 1Q91.2 2 92.4 3.8Q93.6 5.7 93.7 7.8Q93.9 10 92.9 12ZM42.9 17.3 38.9 9.3Q36.9 5 32.7 2.5Q28.6 0 23.9 0H14.6Q12.2 0 10.4 1Q8.6 2 7.4 3.8Q6.2 5.7 6.2 7.8Q6.2 10 6.9 12L16.6 31Q21.6 25.7 28.4 22Q35.2 18.3 42.9 17.3ZM87.6 62.3Q87.6 72.7 82.4 81.3Q77.2 90 68.7 95Q60.2 100 50.1 100Q39.9 100 31.2 95Q22.6 90 17.4 81.3Q12.2 72.7 12.2 62.5Q12.2 52.3 17.4 43.7Q22.6 35 31.1 30Q39.6 25 49.9 25Q60.2 25 68.7 30Q77.2 35 82.2 43.7Q87.2 52.3 87.2 62.3ZM67.2 60Q67.2 59 66.4 58.2Q65.6 57.3 64.2 57.3H55.6L52.9 48.3Q52.9 47.3 51.9 46.7Q50.9 46 49.9 46Q48.9 46 47.9 46.7Q46.9 47.3 46.9 48.3L44.2 57.3H35.6Q34.2 57.3 33.4 58.2Q32.6 59 32.6 60Q32.6 62.3 34.9 63.3L40.9 67L38.2 74.3Q37.9 75.7 38.2 76.7Q38.6 77.7 39.6 78.3Q40.6 79.3 41.7 79.2Q42.9 79 43.6 78.3L49.9 73.7L56.2 78.3Q56.9 79 58.1 79.2Q59.2 79.3 60.2 78.3Q61.2 77.7 61.6 76.7Q61.9 75.7 61.6 74.3L58.9 67L64.9 63.3Q67.2 62.3 67.2 60Z'/></svg></span><h3 data-t="f2"></h3></div>
+    <div class="feat"><span class="moto"><b><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M85.3 62.3Q79.3 62.3 75.2 66.7Q71 71 71 77Q71 83 75.2 87.3Q79.3 91.7 85.3 91.7Q91.3 91.7 95.7 87.3Q100 83 100 77Q100 71 95.7 66.7Q91.3 62.3 85.3 62.3ZM96 54Q97.7 54 98.8 52.8Q100 51.7 100 50Q100 48.3 98.8 47Q97.7 45.7 96 46H85.3H82L75 28Q77 29 79 29Q81 29 82.2 27.8Q83.3 26.7 83.3 25V16.7Q83.3 15 82.2 13.7Q81 12.3 79.3 12.3Q76.3 12.3 74.2 14Q72 15.7 71.3 18.3Q69.3 13.7 65.2 11Q61 8.3 56 8.3H54.3Q52.3 8.3 51.2 9.5Q50 10.7 50 12.5Q50 14.3 51.2 15.5Q52.3 16.7 54.3 16.7H56Q58.7 16.7 60.8 18.2Q63 19.7 63.7 22L74 48.3Q68 50.7 63.7 55.7L56.7 63.7Q54.3 66.7 50.3 66.7H49.3L40.3 43.7Q38.3 39 34.2 36.2Q30 33.3 25 33.3H12.3Q7.3 33.3 3.7 37Q0 40.7 0 46V62.3Q0 66.7 2.3 69.8Q4.7 73 8.7 74.3Q8.3 76 8.3 77Q8.3 83 12.7 87.3Q17 91.7 23 91.7Q29 91.7 33.2 87.3Q37.3 83 37.3 77V75H50.3Q54 75 57.3 73.5Q60.7 72 63.3 69L70 61Q73 57.7 77 56Q81 54.3 85.3 54.3H95.7Z'/></svg></b></span><h3 data-t="f3"></h3></div>
+  </div>
+</section>
+<!-- ===== LOCATION ===== -->
+<section id="location"><h2 data-t="loc"></h2>
+  <div class="map-card">
+    <iframe title="MONE map" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3575.422396715157!2d43.9479737849672!3d26.34519668337533!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjbCsDIwJzQyLjciTiA0M8KwNTYnNDQuOCJF!5e0!3m2!1sar!2ssa!4v1798398741648!5m2!1sar!2ssa" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <a class="btn" href="https://maps.app.goo.gl/w4SDF7z7TqMBMnKk9" target="_blank" rel="noopener"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M50 0Q38.7 0 29.2 5.5Q19.7 11 14 20.5Q8.3 30 8.3 41.3Q8.3 57.7 33 91.3Q36 95.3 40.5 97.7Q45 100 50 100Q55 100 59.5 97.7Q64 95.3 67 91.3Q91.7 57.7 91.7 41.3Q91.7 30 86 20.5Q80.3 11 70.8 5.5Q61.3 0 50 0ZM50 58Q43 58 38.2 53.2Q33.3 48.3 33.3 41.3Q33.3 34.3 38.2 29.5Q43 24.7 50 24.7Q57 24.7 61.8 29.5Q66.7 34.3 66.7 41.3Q66.7 48.3 61.8 53.2Q57 58 50 58Z'/></svg> <span data-t="maps"></span></a>
+  </div>
+</section>
+</main>
+<!-- ===== FOOTER / CONTACT ===== -->
+<footer id="contact">
+  <div class="logo">MO<br>NE</div>
+  <h2 data-t="contact" style="margin-top:14px"></h2>
+  <div class="links" id="links"></div>
+  <p style="margin-top:20px">© <span id="year"></span> MONE | موني. <span data-t="rights"></span></p>
+  <p style="font-size:.75rem;opacity:.7" dir="ltr"><a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Uicons by Flaticon</a></p>
+</footer>
+<!-- ===== CART SIDEBAR ===== -->
+<div id="shade"></div>
+<aside id="cart" aria-label="Cart">
+  <div class="row"><h3 data-t="cart"></h3><button id="close" aria-label="Close">✕</button></div>
+  <div id="items"></div>
+  <label><span data-t="notes"></span><textarea id="notes" rows="3"></textarea></label>
+  <label><input type="checkbox" id="delivery"> <span data-t="deliv"></span></label>
+      <label><span data-t="name"></span><input id="cname" autocomplete="name" required></label><small class="ferr" id="cname-err" role="alert"></small>
+    <label><span data-t="phone"></span><input id="cphone" type="tel" dir="ltr" autocomplete="tel" required></label><small class="ferr" id="cphone-err" role="alert"></small>
+  <div id="info" hidden>
+    <label><span data-t="addr"></span><textarea id="caddr" rows="2" required></textarea></label><small class="ferr" id="caddr-err" role="alert"></small>
+  </div>
+  <div id="sum"></div>
+  <div id="pickup"><b><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M50 0Q38.7 0 29.2 5.5Q19.7 11 14 20.5Q8.3 30 8.3 41.3Q8.3 57.7 33 91.3Q36 95.3 40.5 97.7Q45 100 50 100Q55 100 59.5 97.7Q64 95.3 67 91.3Q91.7 57.7 91.7 41.3Q91.7 30 86 20.5Q80.3 11 70.8 5.5Q61.3 0 50 0ZM50 58Q43 58 38.2 53.2Q33.3 48.3 33.3 41.3Q33.3 34.3 38.2 29.5Q43 24.7 50 24.7Q57 24.7 61.8 29.5Q66.7 34.3 66.7 41.3Q66.7 48.3 61.8 53.2Q57 58 50 58Z'/></svg> <span data-t="pick"></span></b><a href="https://maps.app.goo.gl/w4SDF7z7TqMBMnKk9" target="_blank" rel="noopener" data-t="maps"></a></div>
+  <p id="err" role="alert"></p>
+  <button class="btn" id="done" style="width:100%" data-t="done"></button>
+</aside>
+<!-- ===== DISH DETAILS WINDOW ===== -->
+<dialog id="dish"></dialog>
+<div id="toast" role="status"></div>
+<script>
+/* ===== RESTAURANT CONFIGURATION (edit here) ===== */
+const CONFIG={phone:"0503341276",intl:"+966503341276",whatsapp:"966503341276",deliveryFee:10,
+  email:"YOUR_EMAIL_HERE",instagram:"YOUR_INSTAGRAM_URL",tiktok:"YOUR_TIKTOK_URL"};
+
+/* ===== MENU DATA: [English, Arabic, price SAR, Unsplash photo ID, English text, Arabic text] ===== */
+const MENU=[
+{en:"Pizza",ar:"البيتزا",icon:"M68.4 91.6Q64.7 96.6 58.9 98.8Q53.1 100.9 47.1 99.3Q30.1 94.6 17.7 82.3Q5.4 69.9 0.7 52.9Q-0.9 46.9 1.2 41.1Q3.4 35.3 8.4 31.6Q8.4 47.9 16.6 61.6Q24.7 75.3 38.4 83.4Q52.1 91.6 68.4 91.6ZM99.4 15.3 72.7 83.3H71.1Q60.1 83.6 49.9 79.6Q39.7 75.6 32.1 67.9Q24.4 60.3 20.4 50.1Q16.4 39.9 16.7 29.3V27.3L84.7 0.6Q87.7 -0.4 91.1 0.3Q94.4 0.9 96.7 3.3Q99.1 5.6 99.7 8.9Q100.4 12.3 99.4 15.3ZM50.1 41.6Q50.1 38.3 47.6 35.8Q45.1 33.3 41.7 33.3Q38.4 33.3 35.9 35.8Q33.4 38.3 33.4 41.6Q33.4 44.9 35.9 47.4Q38.4 49.9 41.7 49.9Q45.1 49.9 47.6 47.4Q50.1 44.9 50.1 41.6ZM75.7 52.9 86.1 25.9Q80.1 23.6 75.1 26.3Q70.1 28.9 67.9 34.3Q65.7 39.6 67.6 44.9Q69.4 50.3 75.7 52.9Z",items:[
+["BBQ Chicken Pizza","بيتزا دجاج باربكيو",45,"1565299624946-b28f40a0ae38","Smoky chicken, red onion and BBQ sauce","دجاج مدخن وبصل أحمر وصلصة باربكيو"],
+["Beef Pizza","بيتزا لحم",47,"1513104890138-7c749659a591","Seasoned beef with melted mozzarella","لحم متبل مع موزاريلا ذائبة"],
+["Four Cheese Pizza","بيتزا الأربع أجبان",44,"1513104890138-7c749659a591","A rich, stretchy blend of four cheeses","مزيج غني من أربع أجبان"],
+["Margherita Pizza","بيتزا مارغريتا",35,"1574071318508-1cdbab80d002","Tomato, mozzarella and fresh basil","طماطم وموزاريلا وريحان طازج"],
+["Spicy Chicken Pizza","بيتزا دجاج حارة",45,"1565299624946-b28f40a0ae38","Chicken with jalapeño and chili sauce","دجاج مع هالبينو وصلصة حارة"],
+["Mushroom Pizza","بيتزا الفطر",40,"1513104890138-7c749659a591","Roasted mushrooms and herbs","فطر محمص وأعشاب"],
+["Mixed Meat Pizza","بيتزا مشكل لحوم",52,"1628840042765-356cda07504e","Beef, beef pepperoni and sausage","لحم وبيبروني بقري ونقانق"]]},
+{en:"Pasta",ar:"الباستا",icon:"M100 25Q100 26.7 98.8 27.9Q97.7 29 96 29.4H52.1Q50.8 31 50.1 32.4Q49.8 34.4 50.8 35.7Q54.1 40 54.1 45.8Q54.1 51.7 50.8 56Q50.1 57 50.1 58.3Q50.1 59.6 50.8 60.6Q54.1 65 54.1 70.8Q54.1 76.6 50.8 80.9Q50.1 81.9 50.1 83.3Q50.1 84.6 50.8 85.6Q52.4 87.6 53.6 90.9Q54.8 94.3 54.1 96.9Q53.4 99.6 50.1 99.9Q47.8 99.9 47.1 98.7Q46.4 97.6 45.8 94.9Q45.1 91.9 44.1 90.6Q41.8 87.3 41.8 83.3Q41.8 79.3 44.1 76Q46.1 73.6 46.1 70.8Q46.1 68 44.1 65.6Q41.8 62.3 41.8 58.3Q41.8 54.3 44.1 51Q46.1 48.7 46.1 45.8Q46.1 43 44.3 40.7Q42.4 38.4 41.9 35.2Q41.4 32 42.4 29H35.5Q34.1 31 33.8 32.4Q33.1 34.4 34.1 35.7Q37.8 40 37.8 45.8Q37.8 51.7 34.1 56Q33.5 57 33.5 58.3Q33.5 59.6 34.1 60.6Q37.8 65 37.8 70.8Q37.8 76.6 34.1 80.9Q33.5 81.9 33.5 83.3Q33.5 84.6 34.1 85.6Q35.8 87.6 37 90.9Q38.1 94.3 37.5 96.9Q36.8 99.6 33.5 99.9Q31.1 99.9 30.5 98.7Q29.8 97.6 29.1 94.9Q28.8 91.9 27.5 90.6Q25.1 87.3 25.1 83.3Q25.1 79.3 27.5 76Q29.5 73.6 29.5 70.8Q29.5 68 27.5 65.6Q25.1 62.3 25.1 58.3Q25.1 54.3 27.5 51Q29.5 48.7 29.5 45.8Q29.5 43 27.6 40.7Q25.8 38.4 25.3 35.2Q24.8 32 25.8 29H18.8Q17.5 31 16.8 32.4Q16.5 34.4 17.5 35.7Q20.8 40 20.8 45.8Q20.8 51.7 17.5 56Q16.8 57 16.8 58.3Q16.8 59.6 17.5 60.6Q20.8 65 20.8 70.8Q20.8 76.6 17.5 80.9Q16.8 81.9 16.8 83.3Q16.8 84.6 17.5 85.6Q19.2 87.6 20.3 90.9Q21.5 94.3 20.8 96.9Q20.1 99.6 16.8 99.9Q14.5 99.9 13.8 98.7Q13.2 97.6 12.5 94.9Q11.8 91.9 10.8 90.6Q8.5 87.3 8.5 83.3Q8.5 79.3 10.8 76Q12.8 73.6 12.8 70.8Q12.8 68 10.8 65.6Q8.5 62.3 8.5 58.3Q8.5 54.3 10.8 51Q12.8 48.7 12.8 45.8Q12.8 43 11 40.7Q9.2 38.4 8.7 35.2Q8.2 32 9.2 29H4.5Q2.5 29.4 1.4 28Q0.2 26.7 0.2 25Q0.2 23.4 1.4 22.1Q2.5 20.7 4.2 20.7H96Q97.7 20.7 98.8 22.1Q100 23.4 100 25ZM4.5 16.7Q4.5 16.7 68.1 11.1L96.3 8.4Q98 8.4 99 7.1Q100 5.7 100 3.9Q100 2.1 98.7 1.1Q97.3 0.1 95.3 0.1L3.8 8.4Q2.2 8.4 1 9.7Q-0.1 11.1 0 12.7Q0.2 14.4 1.4 15.6Q2.5 16.7 4.2 16.7Z",items:[
+["Chicken Alfredo","ألفريدو الدجاج",35,"1621996346565-e3dbc646d9a9","Grilled chicken in creamy parmesan sauce","دجاج مشوي بصلصة البارميزان الكريمية"],
+["Beef Bolognese","بولونيز اللحم",38,"1563379926898-05f4575a45d8","Slow-cooked beef and tomato ragù","لحم مطهو ببطء مع الطماطم"],
+["Creamy Mushroom Pasta","باستا الفطر الكريمية",33,"1473093295043-cdd812d0e601","Mushrooms in a silky garlic cream","فطر بكريمة الثوم الناعمة"],
+["Spicy Chicken Pasta","باستا الدجاج الحارة",37,"1563379926898-05f4575a45d8","Chicken with a fiery tomato sauce","دجاج بصلصة طماطم حارة"],
+["Four Cheese Pasta","باستا الأربع أجبان",36,"1621996346565-e3dbc646d9a9","Four cheeses melted into every bite","أربع أجبان ذائبة في كل لقمة"],
+["Seafood Pasta","باستا المأكولات البحرية",49,"1563379926898-05f4575a45d8","Shrimp and calamari with garlic","روبيان وكاليماري بالثوم"],
+["Tomato Basil Pasta","باستا الطماطم والريحان",29,"1473093295043-cdd812d0e601","Bright tomato sauce and fresh basil","صلصة طماطم وريحان طازج"]]},
+{en:"Appetizers",ar:"المقبلات",icon:"M75.6 100H24.4Q17 100 11.2 95.3Q5.4 90.7 4 83.3L0.4 65Q-0.3 62.4 0.4 59.5Q1 56.7 2.9 54.5Q4.7 52.4 7.2 51.2Q9.7 50 12.7 50H87.6Q90.3 50 92.8 51.2Q95.3 52.4 97.1 54.5Q99 56.7 99.6 59.5Q100.3 62.4 99.6 65L96 83.3Q94.6 90.7 88.8 95.3Q83 100 75.6 100ZM94.3 24.7Q92.3 21.1 88.6 18.9Q85 16.7 80.6 16.7Q82.6 10.7 80.1 6.4Q77.6 2.1 73 0.6Q68.3 -0.9 64 1.4Q59.7 3.8 58.3 9.7L58 11.4Q54.3 8.4 50 8.4Q45.7 8.4 42 11.4L41.7 9.7Q40.3 3.8 36 1.4Q31.7 -0.9 27 0.6Q22.4 2.1 19.9 6.4Q17.4 10.7 19.4 16.7Q15.7 16.7 12.5 18.2Q9.4 19.7 7.2 22.6Q5 25.4 4.4 28.9Q3.7 32.4 5 35.7L7 41.7H16L12.7 33.1Q12.4 31.4 12.7 29.7Q13 28.1 14.4 26.9Q15.7 25.7 17.5 25.4Q19.4 25.1 21 25.4L23.7 41.7H46V20.7Q46 19.1 47.2 17.9Q48.3 16.7 50 16.7Q51.7 16.7 53 17.9Q54.3 19.1 54.3 20.7V41.7H76.3L79.3 25.4Q80.6 25.1 82.5 25.4Q84.3 25.7 85.6 26.9Q87 28.1 87.3 29.7Q87.6 31.4 87.3 33.1L84.3 41.7H93Q95 36.4 95.6 33.4Q96.3 28.4 94.3 24.7Z",items:[
+["Garlic Bread","خبز بالثوم",14,"1619535860434-ba1d8fa12536","Toasted with garlic butter","محمص بزبدة الثوم"],
+["Mozzarella Sticks","أصابع الموزاريلا",22,"1531749668029-2db88e4276c7","Crisp outside, stretchy inside","مقرمشة من الخارج وذائبة من الداخل"],
+["French Fries","بطاطس مقلية",12,"1573080496219-bb080dd4f877","Golden, crisp and lightly salted","ذهبية ومقرمشة"],
+["Chicken Wings","أجنحة دجاج",28,"1608039829572-78524f79c4c7","Juicy wings in a glossy glaze","أجنحة طرية بصلصة لامعة"],
+["Onion Rings","حلقات البصل",16,"1639024471283-03518883512d","Crunchy battered rings","حلقات مقرمشة"],
+["Caesar Salad","سلطة سيزر",26,"1546793665-c74683f339c1","Romaine, parmesan and croutons","خس وبارميزان وخبز محمص"],
+["Cheese Nachos","ناتشوز بالجبن",24,"1513456852971-30c0b8199d4d","Tortilla chips under warm cheese","رقائق تورتيلا بالجبن الدافئ"]]},
+{en:"Drinks",ar:"المشروبات",icon:"M91.5 20.7H60.2L61.5 12Q61.5 10.3 62.7 9.3Q63.8 8.3 65.5 8.3H78.8Q80.8 8.3 82 7.2Q83.2 6 83.2 4.2Q83.2 2.3 82 1.2Q80.8 0 78.8 0H65.5Q60.8 0 57.3 3.2Q53.8 6.3 53.2 11L51.8 20.7H8.2Q6.5 20.7 5.3 22Q4.2 23.3 4.2 25Q4.2 26.7 5.3 27.8Q6.5 29 8.2 29H10.8L16.8 81.7Q17.8 89.3 23.8 94.7Q29.8 100 37.5 100H62.2Q69.8 100 75.8 94.7Q81.8 89.3 82.8 81.7L88.8 29H91.5Q93.2 29 94.5 27.8Q95.8 26.7 95.8 25Q95.8 23.3 94.5 22Q93.2 20.7 91.5 20.7Z",items:[
+["Cola","كولا",8,"1622483767028-3f66f32aef97","Ice-cold classic fizz","مشروب غازي بارد"],
+["Lemon Mint","ليمون بالنعناع",16,"1621263764928-df1444c5e859","Zesty lemon with cool mint","ليمون منعش مع النعناع"],
+["Orange Juice","عصير برتقال",15,"1600271886742-f049cd451bba","Freshly squeezed oranges","برتقال معصور طازج"],
+["Iced Tea","شاي مثلج",13,"1556679343-c7306c1976bc","Chilled tea with lemon","شاي بارد بالليمون"],
+["Strawberry Mojito","موهيتو الفراولة",19,"1551538827-9c037cb4f32a","Alcohol-free, with strawberry and mint","خالٍ من الكحول بالفراولة والنعناع"],
+["Mango Juice","عصير مانجو",15,"1546173159-315724a31696","Thick, sweet ripe mango","مانجو ناضجة وحلوة"],
+["Sparkling Water","مياه فوارة",10,"1551538827-9c037cb4f32a","Crisp bubbles, served cold","فقاعات منعشة وباردة"]]}];
+
+/* ===== DISH DETAILS: "name":[Arabic ingredients, English ingredients, approx. calories]. EXAMPLES - replace with your real recipes ===== */
+const DETAILS={
+"BBQ Chicken Pizza":["عجين، دجاج، بصل أحمر، موزاريلا، صلصة باربكيو","Dough, chicken, red onion, mozzarella, BBQ sauce",1150],
+"Beef Pizza":["عجين، لحم بقري، صلصة طماطم، موزاريلا، فلفل","Dough, beef, tomato sauce, mozzarella, peppers",1250],
+"Four Cheese Pizza":["عجين، موزاريلا، شيدر، بارميزان، جبن أزرق","Dough, mozzarella, cheddar, parmesan, blue cheese",1200],
+"Margherita Pizza":["عجين، صلصة طماطم، موزاريلا، ريحان، زيت زيتون","Dough, tomato sauce, mozzarella, basil, olive oil",900],
+"Spicy Chicken Pizza":["عجين، دجاج، هالبينو، بصل، موزاريلا، صلصة حارة","Dough, chicken, jalapeño, onion, mozzarella, chili sauce",1120],
+"Mushroom Pizza":["عجين، فطر، صلصة طماطم، موزاريلا، أعشاب","Dough, mushroom, tomato sauce, mozzarella, herbs",950],
+"Mixed Meat Pizza":["عجين، لحم، بيبروني بقري، نقانق، موزاريلا","Dough, beef, beef pepperoni, sausage, mozzarella",1400],
+"Chicken Alfredo":["فيتوتشيني، دجاج، كريمة، بارميزان، ثوم","Fettuccine, chicken, cream, parmesan, garlic",980],
+"Beef Bolognese":["سباغيتي، لحم مفروم، طماطم، بصل، جزر","Spaghetti, minced beef, tomato, onion, carrot",850],
+"Creamy Mushroom Pasta":["باستا، فطر، كريمة، ثوم، بارميزان","Pasta, mushroom, cream, garlic, parmesan",820],
+"Spicy Chicken Pasta":["باستا، دجاج، طماطم، فلفل حار، ثوم","Pasta, chicken, tomato, chili, garlic",790],
+"Four Cheese Pasta":["باستا، موزاريلا، شيدر، بارميزان، جبن أزرق، كريمة","Pasta, mozzarella, cheddar, parmesan, blue cheese, cream",1050],
+"Seafood Pasta":["باستا، روبيان، كاليماري، ثوم، طماطم","Pasta, shrimp, calamari, garlic, tomato",760],
+"Tomato Basil Pasta":["باستا، طماطم، ريحان، ثوم، زيت زيتون","Pasta, tomato, basil, garlic, olive oil",620],
+"Garlic Bread":["خبز، زبدة، ثوم، بقدونس","Bread, butter, garlic, parsley",360],
+"Mozzarella Sticks":["موزاريلا، دقيق، بيض، فتات خبز","Mozzarella, flour, egg, breadcrumbs",520],
+"French Fries":["بطاطس، زيت نباتي، ملح","Potato, vegetable oil, salt",380],
+"Chicken Wings":["أجنحة دجاج، صلصة، عسل، ثوم","Chicken wings, sauce, honey, garlic",650],
+"Onion Rings":["بصل، دقيق، فتات خبز، زيت","Onion, flour, breadcrumbs, oil",450],
+"Caesar Salad":["خس، بارميزان، خبز محمص، صلصة سيزر","Romaine, parmesan, croutons, Caesar dressing",390],
+"Cheese Nachos":["رقائق تورتيلا، جبن شيدر، هالبينو","Tortilla chips, cheddar, jalapeño",700],
+"Cola":["مشروب كولا، ثلج","Cola, ice",140],
+"Lemon Mint":["ليمون، نعناع، سكر، ثلج","Lemon, mint, sugar, ice",150],
+"Orange Juice":["برتقال طازج","Fresh orange",120],
+"Iced Tea":["شاي، ليمون، سكر، ثلج","Tea, lemon, sugar, ice",110],
+"Strawberry Mojito":["فراولة، نعناع، ليمون، صودا، سكر","Strawberry, mint, lime, soda, sugar",180],
+"Mango Juice":["مانجو، ثلج","Mango, ice",190],
+"Sparkling Water":["مياه فوارة","Sparkling water",0]};
+
+/* ===== TRANSLATIONS: key: [English, Arabic] ===== */
+const T={ing:["Ingredients","المكونات"],cal:["Calories (approx.)","السعرات الحرارية (تقريبًا)"],kcal:["kcal","سعرة"],pick:["Pickup from the restaurant","الاستلام من المطعم"],loc:["Our Location","موقعنا"],maps:["Open in Google Maps","افتح في خرائط قوقل"],motion:["Animations on/off","تشغيل/إيقاف الحركة"],ename:["Enter your name.","يرجى إدخال الاسم."],ephone:["Enter a Saudi mobile number, e.g. 05XXXXXXXX.","أدخل رقم جوال سعودي، مثل 05XXXXXXXX."],eaddr:["Enter your delivery address.","يرجى إدخال عنوان التوصيل."],wa:["Open WhatsApp","فتح واتساب"],light:["Light Mode","الوضع الفاتح"],dark:["Dark Mode","الوضع الداكن"],home:["Home","الرئيسية"],about:["About Us","من نحن"],menu:["Our Menu","قائمتنا"],why:["Why Choose Us","لماذا تختارنا"],contact:["Contact Us","تواصل معنا"],
+h1:["Delicious Food, Beautiful Moments.","طعام لذيذ، ولحظات جميلة."],sub:["Freshly made pizzas, delicious pasta, and refreshing drinks. Discover the taste of MONE.","بيتزا طازجة وباستا شهية ومشروبات منعشة. اكتشف مذاق موني."],order:["Order Now","اطلب الآن"],
+a1:["MONE is a welcoming table for people who love good food. Our mission is to turn every meal into a moment worth sharing.","موني مائدة ترحب بمحبي الطعام الجيد، ورسالتنا أن نجعل كل وجبة لحظة تستحق المشاركة."],
+a2:["We cook with passion, use fresh ingredients, hold a high standard of quality, and put your satisfaction first.","نطهو بشغف، ونستخدم مكونات طازجة، ونلتزم بجودة عالية، ونضع رضاكم أولاً."],
+f1:["Available 24/7","متاحون 24/7"],f2:["Premium Quality","جودة فاخرة"],f3:["Fast Delivery","توصيل سريع"],rights:["All rights reserved.","جميع الحقوق محفوظة."],
+add:["Add to Cart","أضف إلى السلة"],added:["Added to cart ✓","تمت الإضافة ✓"],cart:["Your Cart","سلتك"],empty:["Your cart is empty. Add something from the menu.","سلتك فارغة. أضف شيئاً من القائمة."],
+notes:["Order Notes","ملاحظات الطلب"],hint:["No onions, extra cheese…","بدون بصل، جبن إضافي…"],deliv:["Delivery (+10 SAR)","توصيل (+10 ر.س)"],name:["Customer Name","اسم العميل"],phone:["Phone Number","رقم الجوال"],addr:["Delivery Address","عنوان التوصيل"],
+subt:["Subtotal","المجموع الفرعي"],fee:["Delivery Fee","رسوم التوصيل"],total:["Total","الإجمالي"],done:["Complete Order","إتمام الطلب"],remove:["Remove","حذف"],
+soon:["This link will be added soon.","سيتم إضافة الرابط قريباً."],
+newo:["New Order — MONE Restaurant","طلب جديد — مطعم موني"],det:["Order Details","تفاصيل الطلب"],type:["Order Type","نوع الطلب"],dl:["Delivery","توصيل"],pu:["Pickup","استلام من المطعم"],none:["None","لا توجد"]};
+
+/* ===== HELPERS & STATE ===== */
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let lang=load("mone-lang","en"),cart=load("mone-cart",{});
+const i=()=>lang==="ar"?1:0,t=k=>T[k][i()],money=n=>lang==="ar"?`${n} ر.س`:`${n} SAR`;
+/* Category icons: Uicons by Flaticon */
+const icon=d=>`<svg class="cicon" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}"/></svg>`;
+const PRODUCTS=MENU.flatMap(c=>c.items.map(p=>({p,icon:c.icon})));
+const find=id=>PRODUCTS.find(x=>x.p[0]===id);
+/* If a photo fails to load, show a drawn placeholder instead of a broken image */
+const photo=({p,icon})=>{const f="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#ead8bc'/><path fill='#374957' transform='translate(150 100)' d='${icon}'/></svg>`);
+return `<img loading="lazy" alt="${p[i()]}" src="https://images.unsplash.com/photo-${p[3]}?w=600&q=70" onerror="this.onerror=null;this.src=&quot;${f.replace(/'/g,"%27")}&quot;">`};
+let toastTimer;
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),1800)}
+
+/* ===== MENU & CAROUSELS ===== */
+const motion=true;
+function renderMenu(){
+  $("#cats").innerHTML=MENU.map(c=>`<div class="cat"><div class="head"><h3>${icon(c.icon)} ${c[lang]}</h3><div class="arrows"><button data-go="-1" aria-label="Left">‹</button><button data-go="1" aria-label="Right">›</button></div></div>
+  <div class="track">${c.items.map(p=>`<article class="card" tabindex="0">${photo({p,icon:c.icon})}<div><h3>${p[i()]}</h3><p>${p[4+i()]}</p><span class="price">${money(p[2])}</span><button class="btn" data-add="${p[0]}">${t("add")}</button></div></article>`).join("")}</div></div>`).join("");
+  $$(".cat").forEach(el=>{const tr=el.querySelector(".track");tr.dir_=1;hold(tr);
+    el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")tr.hover=true});
+    el.addEventListener("pointerleave",()=>{tr.hover=false;hold(tr)});
+    ["pointerdown","touchstart","touchmove","touchend","wheel","keydown"].forEach(ev=>el.addEventListener(ev,()=>{cancelAnimationFrame(tr.raf);hold(tr)},{passive:true}))});
+}
+const hold=tr=>tr.next=Date.now()+2000;
+const step=tr=>tr.firstElementChild.offsetWidth+18;
+/* Own tween, so movement stays gradual even where the browser disables smooth scrolling */
+function glide(tr,delta){cancelAnimationFrame(tr.raf);const from=tr.scrollLeft,start=performance.now();
+  const frame=now=>{const k=Math.min(1,Math.max(0,(now-start)/800));tr.scrollLeft=from+delta*(k<.5?2*k*k:1-2*(1-k)*(1-k));if(k<1)tr.raf=requestAnimationFrame(frame)};
+  tr.raf=requestAnimationFrame(frame)}
+setInterval(()=>{
+  if(!motion||document.hidden||document.body.classList.contains("cartopen")||$("#dish").open)return;
+  $$(".track").forEach(tr=>{if(tr.hover||Date.now()<tr.next)return;
+    const pos=Math.abs(tr.scrollLeft),max=tr.scrollWidth-tr.clientWidth;
+    if(pos>=max-5)tr.dir_=-1;else if(pos<=5)tr.dir_=1;
+    hold(tr);glide(tr,Math.min(step(tr),tr.dir_>0?max-pos:pos)*tr.dir_*(lang==="ar"?-1:1))})
+},100);
+
+/* ===== SCROLL ANIMATIONS ===== */
+function setupReveal(){
+  if(!motion||!("IntersectionObserver" in window)||!Element.prototype.animate)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
+    e.target.items.forEach((el,k)=>{el.classList.remove("pre");el.animate([{opacity:0,transform:"translateY(45px)"},{opacity:1,transform:"none"}],{duration:700,delay:k*110,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"})})}),{threshold:.15});
+  const watch=(target,items)=>{target.items=items;items.forEach(el=>el.classList.add("pre"));io.observe(target)};
+  $$(".about-card,#menu>h2,.cat .head,#why>h2,#location>h2,.map-card").forEach(el=>watch(el,[el]));
+  $$(".track").forEach(tr=>watch(tr,[...tr.children]));
+  watch($(".features"),[...$$(".feat")]);
+  watch($("#contact"),[...$("#contact").children]);
+}
+
+/* ===== DISH DETAILS ===== */
+function openDish(id){const x=find(id),p=x.p,d=DETAILS[id],dir=i()?"rtl":"ltr";
+  $("#dish").innerHTML=`<button class="x" aria-label="Close">✕</button><div class="dgrid">
+  <div dir="${dir}" class="dinfo"><p>${p[4+i()]}</p><h4>${t("ing")}</h4><p>${d[i()?0:1]}</p><h4>${t("cal")}</h4><p><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M65.7 76Q65.7 71.3 62.5 65.2Q59.3 59 53.7 52Q52 50.3 50 50.3Q48 50.3 46.3 52Q33.3 67.3 34.3 77.7Q35 81 36.7 83.7Q38.3 86.3 41 88.3Q45 91.3 50 91.7Q56.3 91.7 61 87.2Q65.7 82.7 65.7 76ZM69.3 12Q69.3 12 69 12Q62.3 6.3 59 3.3Q55 -0.7 49.3 0.1Q43.7 1 40.7 5.6Q33.3 18 30.3 32.3Q29.3 30.7 28.3 28.8Q27.3 27 25.7 25.8Q24 24.6 22 24.3Q20 24 18 24.6Q16 25.3 14.7 27Q9.3 32.3 6.5 39.3Q3.7 46.3 3.7 53.7Q3.7 64 8 73.3Q12.3 82.7 20.2 89.3Q28 96 38 98.3Q43.7 100 49.7 100Q42 99.7 36 95Q32 92 29.3 87.7Q26.7 83.3 26.3 78.3Q24.7 64.7 40 46.7Q42 44.3 44.5 43.2Q47 42 50 42Q53 42 55.5 43.2Q58 44.3 60 46.7Q65.7 53.7 69.3 60.3Q74 69 74 76Q74 82.3 71 87.7Q68 93 62.8 96.2Q57.7 99.3 51.7 100Q64 99.7 74.2 93.3Q84.3 87 90.3 76.5Q96.3 66 96.3 53.7Q96.3 45 92.3 37.3Q89.3 31 82.7 24.3Q78.7 20 69.3 12Z'/></svg> ${d[2]} ${t("kcal")}</p></div>
+  <div dir="${dir}" class="dmain">${photo(x)}<h3>${p[i()]}</h3><span class="price">${money(p[2])}</span></div></div>
+  <button class="btn" data-add="${id}">${t("add")}</button>`;
+  $("#dish").showModal()}
+$("#dish").addEventListener("click",e=>{if(e.target===e.currentTarget||e.target.closest("button"))e.currentTarget.close()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".card"))openDish(e.target.querySelector("[data-add]").dataset.add)});
+
+/* ===== CART ===== */
+const subtotal=()=>Object.entries(cart).reduce((s,[id,q])=>s+find(id).p[2]*q,0);
+const fee=()=>$("#delivery").checked&&subtotal()?CONFIG.deliveryFee:0;
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<1)delete cart[id];save("mone-cart",cart);renderCart()}
+function renderCart(){
+  cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>find(id)&&q>0));
+  $("#badge").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+  $("#items").innerHTML=Object.entries(cart).map(([id,q])=>{const x=find(id);return `<div class="item">${photo(x)}<div><b>${x.p[i()]}</b><br>${money(x.p[2])} × ${q} = ${money(x.p[2]*q)}<div class="qty"><button data-q="-1" data-id="${id}" aria-label="−">−</button><b>${q}</b><button data-q="1" data-id="${id}" aria-label="+">+</button> <button data-q="-999" data-id="${id}" aria-label="${t("remove")}" title="${t("remove")}"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M87.7 16.7H74.7Q73 9.3 67.3 4.7Q61.7 0 54 0H45.7Q38.3 0 32.7 4.7Q27 9.3 25.3 16.7H12.7Q10.7 16.7 9.5 17.8Q8.3 19 8.3 20.8Q8.3 22.7 9.5 23.8Q10.7 25 12.3 25H16.7V79Q16.7 84.7 19.5 89.5Q22.3 94.3 27.2 97.2Q32 100 37.3 100H62.7Q68 100 72.8 97.2Q77.7 94.3 80.5 89.5Q83.3 84.7 83.3 79V25H87.7Q89.3 25 90.5 23.8Q91.7 22.7 91.7 20.8Q91.7 19 90.5 17.8Q89.3 16.7 87.7 16.7ZM46 71Q46 72.7 44.7 73.8Q43.3 75 41.7 75Q40 75 38.7 73.8Q37.3 72.7 37.3 71V46Q37.7 44 38.8 42.8Q40 41.7 41.7 41.7Q43.3 41.7 44.5 42.8Q45.7 44 45.7 46V71ZM62.7 71Q62.7 72.7 61.3 73.8Q60 75 58.3 75Q56.7 75 55.5 73.8Q54.3 72.7 54.3 71V46Q54.3 44 55.5 42.8Q56.7 41.7 58.3 41.7Q60 41.7 61.3 42.8Q62.7 44 62.7 46ZM34 16.7Q35.3 13 38.7 10.7Q42 8.3 46 8.3H54.3Q58 8.3 61.3 10.7Q64.7 13 66 16.7Z'/></svg></button></div></div></div>`}).join("")||`<p>${t("empty")}</p>`;
+  $("#info").hidden=!$("#delivery").checked;$("#pickup").hidden=$("#delivery").checked;
+  $("#sum").innerHTML=[["subt",subtotal()],["fee",fee()],["total",subtotal()+fee()]].map(([k,v])=>`<p class="row"><span>${t(k)}</span><b>${money(v)}</b></p>`).join("");
+  $("#err").textContent="";
+  ["cname","cphone","caddr"].forEach(id=>setError(id));
+}
+/* Arabic/Persian digits to English; strip spaces, punctuation and invisible direction marks */
+const cleanPhone=v=>v.normalize("NFKC").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/[\s().\-\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"");
+function setError(id,key){$("#"+id+"-err").textContent=key?t(key):"";$("#"+id).setAttribute("aria-invalid",!!key)}
+function completeOrder(){
+  if(!Object.keys(cart).length)return $("#err").textContent=t("empty");
+  const del=$("#delivery").checked,[name,phone,addr]=["#cname","#cphone","#caddr"].map(s=>$(s).value.trim());
+  const digits=cleanPhone(phone);
+  const bad={cname:!name&&"ename",cphone:!/^(\+?966|00966|0)5\d{8}$/.test(digits)&&"ephone",caddr:del&&!addr&&"eaddr"};
+  Object.entries(bad).forEach(([id,k])=>setError(id,k));
+  const first=Object.keys(bad).find(id=>bad[id]);
+  if(first){$("#"+first).focus();return}
+  const msg=[`🍕 ${t("newo")}`,"",`${t("det")}:`,...Object.entries(cart).map(([id,q])=>`${q} × ${find(id).p[i()]} — ${money(find(id).p[2]*q)}`),"",
+    `${t("notes")}:`,$("#notes").value.trim()||t("none"),"",`${t("type")}: ${t(del?"dl":"pu")}`,
+    "",`${t("name")}: ${name}`,`${t("phone")}: ${digits}`,...(del?[`${t("addr")}: ${addr}`]:[]),"",
+    `${t("subt")}: ${money(subtotal())}`,`${t("fee")}: ${money(fee())}`,`${t("total")}: ${money(subtotal()+fee())}`].join("\n");
+  /* Opens WhatsApp with the text filled in; the customer presses Send */
+  const url=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const w=window.open(url,"_blank");
+  if(w)w.opener=null;else location.assign(url);
+}
+
+/* ===== FOOTER LINKS ===== */
+function renderLinks(){
+  const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const soon=v=>v.startsWith("YOUR_");
+  const link=(url,icon,label)=>soon(url.replace("mailto:",""))?`<button data-soon>${icon}<span dir="ltr">${label}</span></button>`:`<a href="${url}" target="_blank" rel="noopener">${icon}<span dir="ltr">${label}</span></a>`;
+  $("#links").innerHTML=`<a href="tel:${CONFIG.intl}"><svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M95.9 45.7Q93.9 45.7 92.7 44.5Q91.5 43.3 91.5 41.7Q91.5 32.7 87 25Q82.5 17.3 74.9 12.8Q67.2 8.3 58.2 8.3Q56.6 8.3 55.2 7.2Q53.9 6 54.1 4.2Q54.2 2.3 55.4 1.2Q56.6 0 58.2 0Q69.6 0 79.1 5.7Q88.5 11.3 94.2 20.8Q99.9 30.3 99.9 41.7Q99.9 43.3 98.7 44.7Q97.5 46 95.9 46ZM83.2 41.7Q83.2 35 79.9 29.2Q76.6 23.3 70.7 20Q64.9 16.7 58.2 16.7Q56.6 16.7 55.2 17.8Q53.9 19 54.1 20.8Q54.2 22.7 55.4 23.8Q56.6 25 58.2 25Q65.2 25 70.1 29.8Q74.9 34.7 74.9 41.7Q74.9 43.3 76.1 44.7Q77.2 46 79.1 45.8Q80.9 45.7 82.1 44.5Q83.2 43.3 83.2 41.7ZM92.2 92.3 96.2 88Q99.9 84.3 99.9 79Q99.9 73.7 96.2 69.7L85.9 62Q82.2 58.3 77.1 58.3Q71.9 58.3 68.2 62L60.2 68.7Q50.2 64.7 42.7 57.2Q35.2 49.7 31.2 39.7L37.9 31.7Q41.6 28 41.6 22.8Q41.6 17.7 37.9 14L30.2 3.7Q26.6 0 21.2 0Q15.9 0 12.2 3.7L7.2 7.7Q-0.8 17 0.2 30Q0.9 41.7 8.9 54.7Q15.9 66.7 27.4 77.3Q38.9 88 51.4 94.2Q63.9 100.3 73.9 100Q79.2 100 83.9 98Q88.5 96 92.2 92.3Z'/></svg> <span dir="ltr">${CONFIG.phone}</span></a>`+
+  link(`https://wa.me/${CONFIG.whatsapp}`,svg('<path d="M3 21l1.6-4.5A9 9 0 1 1 8 19.7z"/><path d="M9 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3z"/>'),"WhatsApp")+
+  link("mailto:"+CONFIG.email,"<svg class='cicon' viewBox='0 0 100 100' aria-hidden='true'><path d='M99.7 22.8 64.7 57.8Q60.7 61.8 55.3 63.3Q50 64.8 44.7 63.3Q39.3 61.8 35.3 57.8L0.3 22.8L0 24.8V74.8Q0 80.5 2.8 85.3Q5.7 90.2 10.5 92.8Q15.3 95.5 20.7 95.8H79.3Q84.7 95.5 89.5 92.8Q94.3 90.2 97.2 85.3Q100 80.5 100 74.8V24.8ZM59 52.2 97 14.2Q94 9.5 89.3 6.8Q84.7 4.2 79 4.2H21Q15.3 4.2 10.7 6.8Q6 9.5 3 14.2L41 52.2Q44.7 55.8 50 55.8Q55.3 55.8 59 52.2Z'/></svg>",CONFIG.email)+
+  link(CONFIG.instagram,svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".5"/>'),"Instagram")+
+  link(CONFIG.tiktok,svg('<path d="M14 3v12a4 4 0 1 1-4-4"/><path d="M14 3c0 3 2 5 5 5"/>'),"TikTok");
+}
+
+/* ===== LANGUAGE & THEME ===== */
+function setLang(l){lang=l==="ar"?"ar":"en";save("mone-lang",lang);
+  document.documentElement.lang=lang;document.documentElement.dir=i()?"rtl":"ltr";
+  $$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("#notes").placeholder=t("hint");
+  renderMenu();renderCart();renderLinks()}
+function setTheme(v){document.documentElement.dataset.theme=v;save("mone-theme",v);$("#themeSw").setAttribute("aria-checked",v==="dark")}
+$("#themeSw").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("#langSw").onclick=()=>setLang(lang==="ar"?"en":"ar");
+
+/* ===== EVENTS ===== */
+["cname","cphone","caddr","notes"].forEach(id=>$("#"+id).addEventListener("input",()=>{if(id!=="notes")setError(id);}));
+const openPanel=o=>{$("#panel").classList.toggle("open",o);$("#gear").setAttribute("aria-expanded",o)};
+const openCart=o=>document.body.classList.toggle("cartopen",o);
+$("#gear").onclick=()=>openPanel(!$("#panel").classList.contains("open"));
+$("#cartBtn").onclick=()=>{openPanel(false);openCart(true);$("#close").focus()};
+$("#close").onclick=$("#shade").onclick=()=>openCart(false);
+$("#delivery").onchange=renderCart;
+$("#done").onclick=completeOrder;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){openPanel(false);openCart(false)}});
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#panel,#gear")||e.target.closest("#panel a"))openPanel(false);
+  const b=e.target.closest("button,a");const card=e.target.closest(".card");
+  if(card&&!b)openDish(card.querySelector("[data-add]").dataset.add);
+  if(!b)return;const d=b.dataset;
+  if(d.lang)setLang(d.lang);
+  if(d.themeSet)setTheme(d.themeSet);
+  if(d.add){change(d.add,1);toast(t("added"))}
+  if(d.q)change(d.id,+d.q);
+  if(d.go){const tr=b.closest(".cat").querySelector(".track");hold(tr);glide(tr,step(tr)*d.go)}
+  if("soon" in d)toast(t("soon"));
+},true);
+
+/* ===== START ===== */
+$("#year").textContent=new Date().getFullYear();
+setTheme(load("mone-theme","light"));
+setLang(lang);
+setupReveal();
+if(!motion)document.documentElement.classList.add("still");
+</script>
+</body>
+</html>
